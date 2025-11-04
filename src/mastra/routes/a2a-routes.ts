@@ -187,12 +187,13 @@ export const listAgentsRoute = registerApiRoute("/agents", {
   method: "GET",
   handler: async (c) => {
     const mastra = c.get("mastra");
-    const agents = Object.keys(mastra.agents || {});
+    const agentsMap = (mastra as any).agents || {};
+    const agents = Object.keys(agentsMap);
     
     return c.json({
       agents: agents.map(agentId => ({
         id: agentId,
-        name: mastra.agents[agentId]?.name || agentId,
+        name: agentsMap[agentId]?.name || agentId,
         endpoint: `/a2a/agent/${agentId}`,
       })),
       count: agents.length,
