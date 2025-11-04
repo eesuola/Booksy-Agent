@@ -1,8 +1,3 @@
-/**
- * External Book API Integration Service
- * Integrates Open Library, Google Books, and optional Goodreads
- */
-
 export interface ExternalBookData {
   title: string;
   author: string;
@@ -28,11 +23,11 @@ export class OpenLibraryAPI {
       );
       const data = await response.json();
       const bookKey = `ISBN:${isbn}`;
-      
+
       if (!data[bookKey]) return null;
-      
+
       const book = data[bookKey];
-      
+
       return {
         title: book.title,
         author: book.authors?.[0]?.name || "Unknown",
@@ -50,23 +45,26 @@ export class OpenLibraryAPI {
     }
   }
 
-  async searchByTitle(title: string, author?: string): Promise<ExternalBookData[]> {
+  async searchByTitle(
+    title: string,
+    author?: string
+  ): Promise<ExternalBookData[]> {
     try {
       let query = `title=${encodeURIComponent(title)}`;
       if (author) {
         query += `&author=${encodeURIComponent(author)}`;
       }
-      
+
       const response = await fetch(
         `${this.baseUrl}/search.json?${query}&limit=5`
       );
       const data = await response.json();
-      
+
       return data.docs.slice(0, 5).map((book: any) => ({
         title: book.title,
         author: book.author_name?.[0] || "Unknown",
         isbn: book.isbn?.[0],
-        coverUrl: book.cover_i 
+        coverUrl: book.cover_i
           ? `https://covers.openlibrary.org/b/id/${book.cover_i}-L.jpg`
           : undefined,
         publishedDate: book.first_publish_year?.toString(),
@@ -96,14 +94,16 @@ export class GoogleBooksAPI {
 
   async searchByISBN(isbn: string): Promise<ExternalBookData | null> {
     try {
-      const url = `${this.baseUrl}?q=isbn:${isbn}${this.apiKey ? `&key=${this.apiKey}` : ""}`;
+      const url = `${this.baseUrl}?q=isbn:${isbn}${
+        this.apiKey ? `&key=${this.apiKey}` : ""
+      }`;
       const response = await fetch(url);
       const data = await response.json();
-      
+
       if (!data.items || data.items.length === 0) return null;
-      
+
       const book = data.items[0].volumeInfo;
-      
+
       return {
         title: book.title,
         author: book.authors?.[0] || "Unknown",
@@ -123,24 +123,32 @@ export class GoogleBooksAPI {
     }
   }
 
-  async searchByTitle(title: string, author?: string): Promise<ExternalBookData[]> {
+  async searchByTitle(
+    title: string,
+    author?: string
+  ): Promise<ExternalBookData[]> {
     try {
       let query = `intitle:${encodeURIComponent(title)}`;
       if (author) {
         query += `+inauthor:${encodeURIComponent(author)}`;
       }
-      
-      const url = `${this.baseUrl}?q=${query}&maxResults=5${this.apiKey ? `&key=${this.apiKey}` : ""}`;
+
+      const url = `${this.baseUrl}?q=${query}&maxResults=5${
+        this.apiKey ? `&key=${this.apiKey}` : ""
+      }`;
       const response = await fetch(url);
       const data = await response.json();
-      
+
       if (!data.items) return [];
-      
+
       return data.items.map((item: any) => ({
         title: item.volumeInfo.title,
         author: item.volumeInfo.authors?.[0] || "Unknown",
         isbn: item.volumeInfo.industryIdentifiers?.[0]?.identifier,
-        coverUrl: item.volumeInfo.imageLinks?.thumbnail?.replace("http://", "https://"),
+        coverUrl: item.volumeInfo.imageLinks?.thumbnail?.replace(
+          "http://",
+          "https://"
+        ),
         description: item.volumeInfo.description,
         pageCount: item.volumeInfo.pageCount,
         publishedDate: item.volumeInfo.publishedDate,
@@ -156,7 +164,7 @@ export class GoogleBooksAPI {
   }
 }
 
-// Unified Book Search Service
+//  Book Search Service
 export class BookAPIService {
   private openLibrary: OpenLibraryAPI;
   private googleBooks: GoogleBooksAPI;
@@ -166,45 +174,40 @@ export class BookAPIService {
     this.googleBooks = new GoogleBooksAPI(googleApiKey);
   }
 
-  /**
-   * Search for a book using multiple sources
-   * Tries Google Books first (better accuracy), falls back to Open Library
-   */
   async searchBook(query: {
     isbn?: string;
     title?: string;
     author?: string;
   }): Promise<ExternalBookData | null> {
-    // If ISBN provided, search by ISBN
     if (query.isbn) {
-      // Try Google Books first
       const googleResult = await this.googleBooks.searchByISBN(query.isbn);
       if (googleResult) return googleResult;
-      
+
       // Fallback to Open Library
       const openLibResult = await this.openLibrary.searchByISBN(query.isbn);
       if (openLibResult) return openLibResult;
-      
+
       return null;
     }
 
-    // Search by title/author
     if (query.title) {
-      // Try Google Books first
-      const googleResults = await this.googleBooks.searchByTitle(query.title, query.author);
+      const googleResults = await this.googleBooks.searchByTitle(
+        query.title,
+        query.author
+      );
       if (googleResults.length > 0) return googleResults[0];
-      
+
       // Fallback to Open Library
-      const openLibResults = await this.openLibrary.searchByTitle(query.title, query.author);
+      const openLibResults = await this.openLibrary.searchByTitle(
+        query.title,
+        query.author
+      );
       if (openLibResults.length > 0) return openLibResults[0];
     }
 
     return null;
   }
 
-  /**
-   * Get multiple search results from all sources
-   */
   async searchMultiple(query: {
     title?: string;
     author?: string;
@@ -219,8 +222,8 @@ export class BookAPIService {
     // Merge and deduplicate results
     const allResults = [...googleResults, ...openLibResults];
     const uniqueResults = new Map<string, ExternalBookData>();
-    
-    allResults.forEach(book => {
+
+    allResults.forEach((book) => {
       const key = `${book.title.toLowerCase()}-${book.author.toLowerCase()}`;
       if (!uniqueResults.has(key)) {
         uniqueResults.set(key, book);
@@ -230,15 +233,11 @@ export class BookAPIService {
     return Array.from(uniqueResults.values()).slice(0, 10);
   }
 
-  /**
-   * Get cover image URL
-   */
   getCoverUrl(isbn: string, size: "S" | "M" | "L" = "L"): string {
     return this.openLibrary.getCoverUrl(isbn, size);
   }
 }
 
-// Export singleton instance
 export const bookAPIService = new BookAPIService(
   process.env.GOOGLE_BOOKS_API_KEY
 );

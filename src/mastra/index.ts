@@ -1,7 +1,7 @@
 import { Mastra } from "@mastra/core/mastra";
 import { PinoLogger } from "@mastra/loggers";
 import { LibSQLStore } from "@mastra/libsql";
-import { enhancedBooksyAgent } from "./agents/enhanced-booksy-agent";
+import { enhancedBooksyAgent } from "./agents/enhacked-booksy-agents";
 import { weatherWorkflow } from "./workflows/weather-workflow";
 import { weatherAgent } from "./agents/weather-agent";
 import {

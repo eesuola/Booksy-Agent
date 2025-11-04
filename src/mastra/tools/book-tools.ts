@@ -205,8 +205,7 @@ export const bookSummaryTool = createTool({
       };
     }
     
-    // In a real implementation, this would call an AI model to generate summaries
-    // For now, we'll return a template summary
+
     const lengthMap = {
       short: "Quick 2-minute recap",
       medium: "Detailed 5-minute summary",

@@ -23,7 +23,7 @@ export class AISummaryService {
   private summaryAgent: Agent;
 
   constructor() {
-    // Create a specialized agent for summarization
+
     this.summaryAgent = new Agent({
       name: "Summary Generator",
       instructions: `
@@ -52,7 +52,7 @@ export class AISummaryService {
           "relatedConcepts": ["concept 1", "concept 2"]
         }
       `,
-      model: "google/gemini-2.5-flash", // Fast and cost-effective
+      model: "google/gemini-2.5-flash", 
     });
   }
 
@@ -103,10 +103,10 @@ Return your response as valid JSON matching this structure:
         },
       ]);
 
-      // Parse the AI response
+     
       const text = response.text || "{}";
       
-      // Extract JSON from response (handles cases where AI adds markdown)
+      
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       const jsonStr = jsonMatch ? jsonMatch[0] : text;
       
@@ -122,7 +122,7 @@ Return your response as valid JSON matching this structure:
     } catch (error) {
       console.error("AI Summary generation error:", error);
       
-      // Fallback summary
+      
       return {
         summary: `Unable to generate AI summary for Chapter ${chapter} of "${bookTitle}". Please try again or add your own notes.`,
         keyTakeaways: [
@@ -134,9 +134,7 @@ Return your response as valid JSON matching this structure:
     }
   }
 
-  /**
-   * Generate book recommendations based on reading history
-   */
+  
   async generateRecommendations(options: {
     readBooks: Array<{ title: string; author: string; genre: string }>;
     preferences?: string;
@@ -178,9 +176,7 @@ Format as JSON array of strings, each containing: "Title by Author - Reason (Gen
     }
   }
 
-  /**
-   * Extract key themes from a book based on notes
-   */
+  
   async extractThemes(options: {
     bookTitle: string;
     author: string;
@@ -221,5 +217,5 @@ Return as a JSON array of theme strings.
   }
 }
 
-// Export singleton instance
+
 export const aiSummaryService = new AISummaryService();

@@ -113,16 +113,21 @@ curl -X POST http://localhost:4111/a2a/agent/booksyAgent \
 booksy-agent/
 ├── src/
 │   ├── agents/
-│   │   └── booksy-agent.ts       # Main AI agent
+│   │   └── booksy-agent.ts                 # Main AI agent
+│   │   └── enhanced-booksy-agent.ts        # Enhanced Books
+│   ├── services/
+│   │   └── ai-summary-services.ts          # Main AI agent
+│   │   └── book-api-services.ts            # Enhanced Books
 │   ├── tools/
-│   │   ├── book-tools.ts         # Book management tools
-│   │   └── reading-tools.ts      # Progress & streak tools
+│   │   ├── book-tools.ts                   # Book management tools
+│   │   └── reading-tools.ts                # Progress & streak tools
+│   │   └── enhanced-books-tools.ts         # Progress & streak tools
 │   ├── routes/
-│   │   └── a2a-routes.ts         # API endpoints
+│   │   └── a2a-routes.ts                   # API endpoints
 │   ├── utils/
-│   │   ├── definitions.ts        # TypeScript types
-│   │   └── storage.ts            # In-memory storage
-│   └── index.ts                  # Mastra configuration
+│   │   ├── definitions.ts                  # TypeScript types
+│   │   └── storage.ts                      # In-memory storage
+│   └── index.ts                            # Mastra configuration
 ├── package.json
 ├── tsconfig.json
 └── README.md

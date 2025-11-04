@@ -1,6 +1,4 @@
-/**
- * Enhanced Book Tools with AI and External API Integration
- */
+
 
 import { createTool } from "@mastra/core";
 import { z } from "zod";
@@ -9,9 +7,7 @@ import { bookAPIService } from "../services/book-api-service";
 import { aiSummaryService } from "../services/ai-summary-service";
 import { Book } from "../utils/definitions";
 
-/**
- * Enhanced book search tool with external API integration
- */
+
 export const enhancedBookSearchTool = createTool({
   id: "search-books-external",
   description:
@@ -81,9 +77,6 @@ export const enhancedBookSearchTool = createTool({
   },
 });
 
-/**
- * Add book with auto-fetch from external APIs
- */
 export const smartAddBookTool = createTool({
   id: "smart-add-book",
   description:
@@ -115,7 +108,7 @@ export const smartAddBookTool = createTool({
         status: "want-to-read" as const,
       };
 
-      // Fetch external data if enabled
+    
       if (autoFetch) {
         const externalData = await bookAPIService.searchBook({
           isbn,
@@ -131,7 +124,7 @@ export const smartAddBookTool = createTool({
             coverUrl: externalData.coverUrl,
             genre: externalData.genres?.[0] || "General",
             totalChapters: externalData.pageCount
-              ? Math.ceil(externalData.pageCount / 20) // Estimate ~20 pages per chapter
+              ? Math.ceil(externalData.pageCount / 20) 
               : 0,
           };
         }
@@ -163,9 +156,7 @@ export const smartAddBookTool = createTool({
   },
 });
 
-/**
- * AI-powered chapter summary tool
- */
+
 export const aiSummaryTool = createTool({
   id: "ai-chapter-summary",
   description:
@@ -200,7 +191,7 @@ export const aiSummaryTool = createTool({
       };
     }
 
-    // Get user's notes for this chapter if requested
+  
     let userNotes: string[] = [];
     if (includeNotes) {
       const notes = bookStorage.getNotes(bookId, chapter);
@@ -231,9 +222,6 @@ export const aiSummaryTool = createTool({
   },
 });
 
-/**
- * AI-powered book recommendations
- */
 export const aiRecommendationsTool = createTool({
   id: "ai-recommendations",
   description:
@@ -297,9 +285,6 @@ export const aiRecommendationsTool = createTool({
   },
 });
 
-/**
- * Extract themes from book notes
- */
 export const extractThemesTool = createTool({
   id: "extract-themes",
   description:

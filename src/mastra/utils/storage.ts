@@ -1,8 +1,5 @@
 import { Book, ReadingNote, ReadingStreak } from "./definitions";
 
-// In-memory storage (similar to the GitHub agent pattern)
-// In production, this would connect to a database
-
 class BookStorage {
   private books: Map<string, Book> = new Map();
 
@@ -81,7 +78,7 @@ class ReadingStreakStorage {
   recordReading(date: string): void {
     const dateOnly = date.split("T")[0];
     
-    // Don't add duplicate dates
+    
     if (this.streak.readingDates.includes(dateOnly)) {
       return;
     }
@@ -89,10 +86,10 @@ class ReadingStreakStorage {
     this.streak.readingDates.push(dateOnly);
     this.streak.lastRead = date;
     
-    // Calculate current streak
+    
     this.calculateStreak();
     
-    // Update this week/month counters
+    
     this.updateTimePeriodCounters();
   }
 
@@ -171,11 +168,11 @@ class ReadingStreakStorage {
   }
 }
 
-// Export singleton instances
+
 export const bookStorage = new BookStorage();
 export const readingStreakStorage = new ReadingStreakStorage();
 
-// Initialize with sample data for testing
+
 bookStorage.addBook({
   id: "book_1",
   title: "Atomic Habits",
