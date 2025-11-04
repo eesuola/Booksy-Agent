@@ -41,5 +41,4 @@ export const mastra = new Mastra({
   },
 });
 
-
-export default mastra;
+export default enhancedBooksyAgent;
